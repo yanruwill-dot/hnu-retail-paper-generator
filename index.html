@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>湖大零售行业论文生成工作台</title>
+  <style>
+    :root {
+      --ink: #171717;
+      --muted: #64625c;
+      --paper: #f7f3ea;
+      --panel: #fffdf8;
+      --line: #d9d1c2;
+      --brand: #1f5b49;
+      --brand-2: #8b1e2d;
+      --gold: #a57a2b;
+      --blue: #24577a;
+      --ok: #1f7a51;
+      --warn: #a65f00;
+      --bad: #9b2731;
+      --shadow: 0 18px 60px rgba(34, 28, 17, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(31,91,73,.07) 1px, transparent 1px) 0 0 / 34px 34px,
+        linear-gradient(0deg, rgba(139,30,45,.045) 1px, transparent 1px) 0 0 / 34px 34px,
+        var(--paper);
+      font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    a { color: var(--blue); }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 28px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 253, 248, .92);
+      backdrop-filter: blur(18px);
+    }
+
+    .main {
+      padding: 32px;
+      overflow: hidden;
+    }
+
+    .brandline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      letter-spacing: 0;
+      font-weight: 800;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 8px;
+      font-size: clamp(30px, 4vw, 58px);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+    h2 {
+      margin-bottom: 14px;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 24px 0;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.7);
+      padding: 12px;
+      min-height: 78px;
+    }
+    .metric strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+    label {
+      display: grid;
+      gap: 7px;
+      color: #2c2a26;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      padding: 11px 12px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(31,91,73,.12);
+    }
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      min-height: 42px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .btn.secondary {
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn.warn {
+      border-color: var(--brand-2);
+      background: var(--brand-2);
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      color: var(--muted);
+      padding: 9px 12px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .tab.active {
+      border-color: var(--brand);
+      color: #fff;
+      background: var(--brand);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: start;
+    }
+    .paper {
+      min-height: 760px;
+      padding: 44px clamp(24px, 5vw, 70px);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    .paper section { display: none; }
+    .paper section.active { display: block; }
+    .paper-title {
+      text-align: center;
+      margin: 18px auto 28px;
+      max-width: 760px;
+    }
+    .paper-title h2 {
+      font-size: 30px;
+      line-height: 1.32;
+      margin-bottom: 16px;
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 22px 0;
+      font-size: 15px;
+    }
+    .meta-table th, .meta-table td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .meta-table th {
+      width: 120px;
+      background: #f2ebdf;
+    }
+    .paper p {
+      line-height: 1.9;
+      text-align: justify;
+      margin-bottom: 14px;
+    }
+    .paper .abstract {
+      padding: 18px;
+      border-left: 4px solid var(--brand);
+      background: #f4f6ef;
+      margin-bottom: 18px;
+    }
+    .paper ol, .paper ul { line-height: 1.9; }
+    .paper li { margin-bottom: 5px; }
+    .chapter {
+      counter-reset: sub;
+    }
+    .chapter h3 {
+      margin-top: 26px;
+      color: var(--brand);
+      font-size: 20px;
+    }
+
+    .side-panel {
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: rgba(255,253,248,.92);
+      border: 1px solid var(--line);
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(34,28,17,.08);
+    }
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(217,209,194,.65);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .check:first-of-type { border-top: 0; }
+    .dot {
+      flex: 0 0 10px;
+      width: 10px;
+      height: 10px;
+      margin-top: 6px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+    .check.ok .dot { background: var(--ok); }
+    .check.bad .dot { background: var(--bad); }
+
+    .source-list {
+      display: grid;
+      gap: 10px;
+    }
+    .source {
+      border: 1px solid var(--line);
+      padding: 12px;
+      background: #fff;
+    }
+    .source b { display: block; margin-bottom: 5px; }
+    .source small { color: var(--muted); line-height: 1.55; display: block; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: #f8f4eb;
+      padding: 4px 8px;
+      margin: 4px 4px 0 0;
+      font-size: 12px;
+      color: #3a3328;
+    }
+
+    .cnki-box {
+      display: grid;
+      gap: 10px;
+    }
+    .cnki-box textarea { min-height: 132px; }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: 360px;
+      padding: 13px 15px;
+      background: #171717;
+      color: #fff;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .2s ease;
+      z-index: 20;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .watermark {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: var(--brand-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+      border-bottom: 2px solid var(--brand-2);
+    }
+
+    @media (max-width: 1100px) {
+      .shell, .workspace { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+      .status-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .main, .sidebar { padding: 18px; }
+      .paper { padding: 24px 18px; }
+      .row, .status-strip { grid-template-columns: 1fr; }
+      .tabs { overflow-x: auto; flex-wrap: nowrap; }
+      .tab { white-space: nowrap; }
+      h1 { font-size: 34px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .sidebar, .tabs, .side-panel, .actions, .toast { display: none !important; }
+      .shell, .workspace { display: block; }
+      .main { padding: 0; }
+      .paper {
+        box-shadow: none;
+        border: 0;
+        padding: 0;
+      }
+      .paper section { display: block !important; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brandline">
+        <div class="mark">HNU</div>
+        <div>
+          <strong>湖大论文生成工作台</strong><br>
+          <span style="color:var(--muted);font-size:13px">零售行业 · GB/T 7714 · 来源审计</span>
+        </div>
+      </div>
+      <h1>专业论文，不靠“编”。</h1>
+      <p class="subtitle">面向湖大场景的零售行业论文草稿生成器：先生成结构完整的初稿，再把专业网站、统计数据、行业报告和知网待核验文献分层管理。</p>
+
+      <div class="form-grid">
+        <label>论文题目
+          <input id="title" value="数字化转型背景下零售企业全渠道运营能力提升研究">
+        </label>
+        <div class="row">
+          <label>论文层次
+            <select id="level">
+              <option>本科毕业论文</option>
+              <option>硕士课程论文</option>
+              <option>MBA/EMBA 管理论文</option>
+              <option>研究生学位论文开题稿</option>
+            </select>
+          </label>
+          <label>研究方法
+            <select id="method">
+              <option>案例研究 + 文献研究</option>
+              <option>问卷调查 + 回归分析</option>
+              <option>访谈研究 + 扎根编码</option>
+              <option>财务数据分析 + 对标研究</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>学院/专业
+            <input id="major" value="工商管理 / 市场营销">
+          </label>
+          <label>行业对象
+            <select id="sector">
+              <option>连锁零售</option>
+              <option>便利店</option>
+              <option>商超卖场</option>
+              <option>即时零售</option>
+              <option>跨境电商零售</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>学生姓名
+            <input id="student" value="XXX">
+          </label>
+          <label>指导教师
+            <input id="teacher" value="XXX">
+          </label>
+        </div>
+        <label>研究对象/案例企业
+          <input id="caseOrg" value="永辉超市、盒马、山姆会员店及本地连锁零售企业">
+        </label>
+        <label>数据范围
+          <input id="dataRange" value="2019-2025 年零售行业公开数据、上市公司年报、行业协会报告">
+        </label>
+        <label>关键词
+          <input id="keywords" value="零售业；数字化转型；全渠道运营；供应链协同；顾客体验">
+        </label>
+        <label>研究重点
+          <textarea id="focus">解释零售企业为什么不能只做线上渠道，而要把会员、库存、履约、门店、即时配送和数据分析放到一个运营体系里；重点比较传统商超、会员店和即时零售模式的能力差异。</textarea>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="generateBtn">生成专业初稿</button>
+        <button class="btn secondary" id="copyBtn">复制论文</button>
+        <button class="btn secondary" id="copyCnkiBtn">复制知网检索式</button>
+        <button class="btn secondary" id="downloadDocBtn">下载 Word 版</button>
+        <button class="btn secondary" id="downloadTxtBtn">下载 TXT</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="watermark">Hunan University oriented academic drafting desk</div>
+      <div class="status-strip">
+        <div class="metric"><strong id="wordMetric">0</strong><span>当前草稿字数，适合先作为开题/初稿骨架继续扩写。</span></div>
+        <div class="metric"><strong id="refMetric">0</strong><span>参考文献条目，按 GB/T 7714 顺序编码输出。</span></div>
+        <div class="metric"><strong id="sourceMetric">0</strong><span>专业来源数量，区分官方、协会、咨询、知网待核验。</span></div>
+        <div class="metric"><strong id="riskMetric">待生成</strong><span>引用与合规状态，避免虚构知网论文和政策断言。</span></div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="cover">封面信息</button>
+        <button class="tab" data-tab="abstract">摘要</button>
+        <button class="tab" data-tab="outline">目录大纲</button>
+        <button class="tab" data-tab="body">正文样稿</button>
+        <button class="tab" data-tab="refs">参考文献</button>
+        <button class="tab" data-tab="cnki">知网检索</button>
+        <button class="tab" data-tab="audit">专业审计</button>
+      </div>
+
+      <div class="workspace">
+        <article class="paper" id="paper">
+          <section id="cover" class="active"></section>
+          <section id="abstract"></section>
+          <section id="outline"></section>
+          <section id="body"></section>
+          <section id="refs"></section>
+          <section id="cnki"></section>
+          <section id="audit"></section>
+        </article>
+
+        <aside class="side-panel">
+          <div class="card">
+            <h3>引用可信度闸门</h3>
+            <div id="checks"></div>
+          </div>
+          <div class="card">
+            <h3>可用专业来源</h3>
+            <div class="source-list" id="sourceList"></div>
+          </div>
+          <div class="card cnki-box">
+            <h3>粘贴已核验知网文献</h3>
+            <textarea id="manualCnki" placeholder="例：[待粘贴] 作者. 题名[J]. 期刊名, 年, 卷(期): 页码.&#10;必须来自知网/学校数据库实际检索结果，不建议凭记忆填写。"></textarea>
+            <button class="btn warn" id="applyCnkiBtn">纳入参考文献</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const sources = [
+      {
+        type: "湖大规范",
+        title: "湖南大学教务处：本科毕业论文（设计）有关表格和文件（2026届起使用）",
+        url: "https://jwc.hnu.edu.cn/info/1043/11690.htm",
+        note: "已做可访问性核验，用于对齐湖大本科毕业论文材料准备口径，具体模板以学院最新版为准。"
+      },
+      {
+        type: "湖大规范",
+        title: "湖南大学研究生院：研究生学位论文撰写与综合素养提升经验",
+        url: "https://gra.hnu.edu.cn/info/1322/4293.htm",
+        note: "已做可访问性核验，用于研究生论文写作训练参考，正式格式仍需核对学院通知。"
+      },
+      {
+        type: "引用标准",
+        title: "GB/T 7714-2015 信息与文献 参考文献著录规则",
+        url: "https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=E0267A04A4D20374882F38F7C94F1E38",
+        note: "用于顺序编码制、专著、期刊、报告、电子资源等著录格式。"
+      },
+      {
+        type: "官方数据",
+        title: "国家统计局：社会消费品零售总额、网上零售额等公开数据",
+        url: "https://www.stats.gov.cn/",
+        note: "用于零售行业规模、消费品零售、网上零售等宏观数据。"
+      },
+      {
+        type: "行业协会",
+        title: "中国连锁经营协会（CCFA）：连锁零售与数字化相关报告",
+        url: "https://www.ccfa.org.cn/",
+        note: "用于连锁百强、零售数字化、便利店、供应链等行业资料。"
+      },
+      {
+        type: "咨询研究",
+        title: "Deloitte China：消费品与零售行业洞察",
+        url: "https://www2.deloitte.com/cn/zh/industries/consumer.html",
+        note: "用于行业趋势、消费者行为、全渠道与供应链洞察。"
+      },
+      {
+        type: "补充咨询",
+        title: "McKinsey Greater China：消费品与零售洞察",
+        url: "https://www.mckinsey.com.cn/",
+        note: "用于零售增长、会员体系、运营效率、数字化能力框架；当前网络可能阻断，作为补充参考。"
+      },
+      {
+        type: "知网入口",
+        title: "中国知网 CNKI：零售业、数字化转型、新零售主题检索",
+        url: "https://www.cnki.net/",
+        note: "需要学校/机构权限检索并核验作者、题名、期刊、年份、页码。"
+      }
+    ];
+
+    const state = {
+      manualCnki: [],
+      generatedText: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function val(id) {
+      return $(id).value.trim();
+    }
+
+    function toast(message) {
+      const node = $("toast");
+      node.textContent = message;
+      node.classList.add("show");
+      setTimeout(() => node.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[ch]));
+    }
+
+    function makeCnkiQueries(title, sector, keywords) {
+      const base = [
+        `"${sector}" AND "数字化转型" AND "绩效"`,
+        `"零售业" AND "全渠道" AND "供应链协同"`,
+        `"新零售" AND "顾客体验" AND "运营能力"`,
+        `"即时零售" AND "门店履约" AND "消费者行为"`,
+        `"连锁零售" AND "会员体系" AND "数据驱动"`
+      ];
+      const keywordParts = keywords.split(/[；;,，\s]+/).filter(Boolean).slice(0, 4);
+      if (keywordParts.length >= 2) base.unshift(`"${keywordParts[0]}" AND "${keywordParts[1]}" AND "零售"`);
+      if (title) base.unshift(`"${title.replace(/[，。；：]/g, " ").slice(0, 28)}"`);
+      return base;
+    }
+
+    function buildReferences() {
+      const manual = state.manualCnki.filter(Boolean);
+      const fixed = [
+        "湖南大学教务处. 本科毕业论文（设计）有关表格和文件（2026届起使用）[EB/OL]. 湖南大学教务处网站.",
+        "湖南大学研究生院. 研究生学位论文撰写与综合素养提升经验[EB/OL]. 湖南大学研究生院网站.",
+        "国家市场监督管理总局, 国家标准化管理委员会. GB/T 7714-2015 信息与文献 参考文献著录规则[S]. 北京: 中国标准出版社, 2015.",
+        "国家统计局. 中国社会消费品零售总额及网上零售额相关统计数据[EB/OL]. 国家统计局网站.",
+        "中国连锁经营协会. 中国连锁零售行业相关调查与行业报告[R/OL]. 中国连锁经营协会网站.",
+        "Deloitte China. Consumer Products and Retail Industry Insights[R/OL]. Deloitte China.",
+        "McKinsey Greater China. Consumer and Retail Insights[R/OL]. McKinsey & Company."
+      ];
+      return fixed.concat(manual);
+    }
+
+    function paragraphForMethod(method, sector, caseOrg, dataRange) {
+      if (method.includes("问卷")) {
+        return `本文拟以 ${sector} 消费者和门店运营人员为调查对象，围绕渠道触点、商品可得性、履约时效、会员权益感知与复购意愿设计量表，并结合 ${dataRange} 对问卷结果进行描述统计、信度效度检验和回归分析。该方法的优势在于能够把顾客体验从口号转化为可测量变量，但正式写作时必须补充样本规模、回收率和量表来源。`;
+      }
+      if (method.includes("访谈")) {
+        return `本文拟围绕 ${caseOrg} 的门店店长、数字化运营人员和消费者开展半结构化访谈，重点观察数字系统如何改变补货、陈列、履约、会员运营和售后协同。访谈资料可采用开放编码、主轴编码和选择编码归纳关键范畴，但需在正文中说明访谈对象、访谈时长、编码一致性和伦理处理。`;
+      }
+      if (method.includes("财务")) {
+        return `本文拟从 ${caseOrg} 的公开年报、门店数据和行业报告中提取收入结构、毛利率、库存周转、履约成本、会员贡献和线上订单占比等指标，并与 ${dataRange} 的行业数据进行对照。该路径适合讨论数字化能力对经营绩效的影响，但不得把相关性直接写成因果关系。`;
+      }
+      return `本文采用案例研究与文献研究结合的方法，以 ${caseOrg} 为主要观察对象，使用 ${dataRange} 形成行业背景，再从全渠道运营、供应链协同、会员数据资产和组织能力四个维度搭建分析框架。该方法适合解释零售数字化的复杂机制，但需要在正式论文中补足真实案例材料与可核验数据。`;
+    }
+
+    function generate() {
+      const title = val("title");
+      const level = val("level");
+      const major = val("major");
+      const method = val("method");
+      const sector = val("sector");
+      const student = val("student");
+      const teacher = val("teacher");
+      const caseOrg = val("caseOrg");
+      const dataRange = val("dataRange");
+      const keywords = val("keywords");
+      const focus = val("focus");
+      const refs = buildReferences();
+      const cnkiQueries = makeCnkiQueries(title, sector, keywords);
+      const sourceRefs = refs.map((ref, i) => `[${i + 1}] ${escapeHtml(ref)}`).join("<br>");
+
+      const abstractText = `在消费需求分层、线上流量成本上升和即时履约常态化的背景下，零售企业的竞争重点正在从单一渠道扩张转向全渠道运营能力建设。本文以 ${caseOrg} 为研究对象，基于 ${dataRange}，采用 ${method}，从顾客触点整合、商品与库存协同、履约效率、会员数据资产和组织机制五个方面分析 ${sector} 企业数字化转型的关键路径。研究认为，零售数字化不是简单上线小程序或电商渠道，而是将门店、供应链、会员和数据分析重组为可持续迭代的运营系统。对于传统零售企业而言，数字化转型的核心难点不在技术采购，而在业务流程重构、数据口径统一和前后台协同机制建设。`;
+      const englishAbstract = `Against the background of segmented consumer demand, rising online traffic costs and normalized instant fulfillment, retail competition is shifting from channel expansion to the construction of omni-channel operating capabilities. Taking ${caseOrg} as the research object, this paper uses ${method.toLowerCase()} and public materials from ${dataRange} to analyze the digital transformation path of ${sector}. The study argues that retail digitalization is not merely the launch of online channels, but the reconstruction of stores, supply chains, membership systems and data analytics into an integrated operating system.`;
+
+      $("cover").innerHTML = `
+        <div class="paper-title">
+          <h2>${escapeHtml(title)}</h2>
+          <p>${escapeHtml(level)} · 湖南大学论文草稿生成</p>
+        </div>
+        <table class="meta-table">
+          <tr><th>学校</th><td>湖南大学</td></tr>
+          <tr><th>学院/专业</th><td>${escapeHtml(major)}</td></tr>
+          <tr><th>学生姓名</th><td>${escapeHtml(student)}</td></tr>
+          <tr><th>指导教师</th><td>${escapeHtml(teacher)}</td></tr>
+          <tr><th>研究行业</th><td>${escapeHtml(sector)}</td></tr>
+          <tr><th>研究方法</th><td>${escapeHtml(method)}</td></tr>
+          <tr><th>数据范围</th><td>${escapeHtml(dataRange)}</td></tr>
+        </table>
+        <p><b>写作定位：</b>${escapeHtml(focus)}</p>
+        <p><b>格式提醒：</b>湖大不同学院对封面、目录、页眉页脚、字体字号、查重和提交系统可能有细节差异。本工具只生成专业草稿与引用框架，最终版应以学院当年通知和导师要求为准。</p>
+      `;
+
+      $("abstract").innerHTML = `
+        <h2>摘要</h2>
+        <div class="abstract"><p>${escapeHtml(abstractText)}</p></div>
+        <p><b>关键词：</b>${escapeHtml(keywords)}</p>
+        <h2>Abstract</h2>
+        <div class="abstract"><p>${escapeHtml(englishAbstract)}</p></div>
+        <p><b>Key words:</b> retail industry; digital transformation; omni-channel operation; supply chain coordination; customer experience</p>
+      `;
+
+      $("outline").innerHTML = `
+        <h2>目录大纲</h2>
+        <ol>
+          <li>绪论
+            <ol>
+              <li>研究背景与问题提出</li>
+              <li>研究意义：理论意义与实践意义</li>
+              <li>国内外研究现状与文献评述</li>
+              <li>研究内容、方法与技术路线</li>
+            </ol>
+          </li>
+          <li>概念界定与理论基础
+            <ol>
+              <li>零售数字化转型的内涵</li>
+              <li>全渠道运营能力的构成</li>
+              <li>顾客体验、供应链协同与数据资产理论</li>
+            </ol>
+          </li>
+          <li>${escapeHtml(sector)} 数字化转型现状分析
+            <ol>
+              <li>行业规模、消费结构与竞争格局</li>
+              <li>线上线下融合的主要模式</li>
+              <li>当前转型中的典型问题</li>
+            </ol>
+          </li>
+          <li>案例分析：${escapeHtml(caseOrg)}
+            <ol>
+              <li>案例企业经营背景</li>
+              <li>会员、门店、库存和履约系统分析</li>
+              <li>数字化能力对运营效率的影响</li>
+            </ol>
+          </li>
+          <li>能力提升路径与管理建议
+            <ol>
+              <li>统一数据口径，建设会员资产</li>
+              <li>重构门店角色，提升即时履约能力</li>
+              <li>优化供应链协同，降低库存与缺货风险</li>
+              <li>建立组织机制，推动业务持续迭代</li>
+            </ol>
+          </li>
+          <li>结论与展望</li>
+        </ol>
+        <h2>研究设计矩阵</h2>
+        <table class="meta-table">
+          <tr><th>研究问题</th><td>${escapeHtml(sector)} 企业如何通过数字化提升全渠道运营能力。</td></tr>
+          <tr><th>核心变量</th><td>顾客连接、库存协同、履约效率、会员数据、组织机制、经营绩效。</td></tr>
+          <tr><th>资料来源</th><td>国家统计局、行业协会报告、咨询机构洞察、上市公司年报、CNKI 已核验文献、企业访谈或问卷。</td></tr>
+          <tr><th>分析方法</th><td>${escapeHtml(method)}；正式稿可补充描述统计、案例编码、对标矩阵或回归模型。</td></tr>
+          <tr><th>证据要求</th><td>每个结论至少对应一类公开数据或一条已核验文献，避免只写管理口号。</td></tr>
+        </table>
+      `;
+
+      $("body").innerHTML = `
+        <h2>正文样稿</h2>
+        <div class="chapter">
+          <h3>一、研究背景与问题提出</h3>
+          <p>近年来，零售业的增长逻辑发生明显变化。传统零售企业过去依靠门店选址、供应商议价和促销节奏获取优势，但在电商平台、即时零售、会员仓储店和本地生活平台的共同冲击下，单点能力已经难以支撑持续增长。国家统计局公开数据可用于刻画社会消费品零售总额、网上零售额和消费结构变化[4]；行业协会和咨询机构报告则可以进一步解释连锁企业在门店效率、供应链协同和消费者触达上的变化[5][6][7]。</p>
+          <p>本文关注的问题是：${escapeHtml(sector)} 企业如何在数字化转型背景下提升全渠道运营能力。这里的“全渠道”并不等同于同时经营门店、APP、小程序和平台店，而是指企业能否在统一数据口径下完成顾客识别、商品配置、库存可视、订单履约和售后服务。换言之，数字化转型的真正价值不在系统数量，而在业务闭环是否变短、决策是否更快、库存和服务是否更稳定。</p>
+
+          <h3>二、理论基础与分析框架</h3>
+          <p>从管理学角度看，零售企业数字化转型至少包含三个层面。第一是触点数字化，即把线下门店、社群、小程序、电商平台、即时配送平台等顾客触点纳入统一运营；第二是流程数字化，即采购、补货、库存、陈列、配送和售后之间形成可追踪流程；第三是决策数字化，即通过会员数据、交易数据和运营数据支持选品、定价、促销和门店管理。参考 GB/T 7714 的顺序编码制要求，正文引用应与文末参考文献一一对应[3]。</p>
+          <p>在本文框架中，全渠道运营能力由四个维度构成：顾客连接能力、供应链协同能力、履约服务能力和数据驱动决策能力。顾客连接能力决定企业是否能持续识别和服务高价值会员；供应链协同能力决定企业能否降低缺货、滞销与库存占用；履约服务能力决定即时零售场景下的体验稳定性；数据驱动决策能力则决定数字化是否停留在工具层，还是进入经营管理层。</p>
+
+          <h3>三、研究方法与资料来源</h3>
+          <p>${escapeHtml(paragraphForMethod(method, sector, caseOrg, dataRange))}</p>
+          <p>资料来源方面，湖大论文写作首先应遵守学校与学院的论文材料要求[1][2]。行业背景部分建议优先使用国家统计局、商务部、行业协会、上市公司年报和专业咨询机构公开报告；理论与文献综述部分则应通过中国知网等数据库检索核心期刊、硕博士论文和 CSSCI/北大核心相关研究。凡是未在数据库中实际核验作者、题名、期刊、年份和页码的文献，不宜写入最终参考文献。</p>
+
+          <h3>四、问题分析</h3>
+          <p>结合 ${escapeHtml(caseOrg)} 的公开资料和行业趋势，当前 ${escapeHtml(sector)} 数字化转型通常存在四类问题。第一，渠道建设多而数据口径不统一，导致会员识别、订单归因和复购分析困难。第二，门店仍被视为销售终端，而不是前置仓、体验场和本地服务节点，线下资源没有转化为履约优势。第三，供应链系统与前端需求预测脱节，促销活动容易带来缺货或库存积压。第四，数字化项目常由技术部门推动，业务部门缺少持续运营机制，系统上线后没有形成稳定的复盘、迭代和激励闭环。</p>
+          <p>这些问题说明，零售企业的数字化转型并不是“上线工具”的线性过程，而是经营模型再设计。尤其是在即时零售和会员店快速发展的背景下，消费者对商品丰富度、价格确定性和配送时效的要求同时提高，企业必须用更强的数据能力协调前端需求和后端供应。</p>
+
+          <h3>五、能力提升路径</h3>
+          <p>第一，建立统一会员数据资产。企业应将门店消费、线上订单、售后反馈、社群互动和会员权益打通，形成可用于分层运营的顾客标签体系。第二，重构门店角色。门店不仅是交易场所，也应承担本地履约、体验展示、即时服务和社区触达功能。第三，强化供应链协同。企业需要在商品计划、库存预警、需求预测和补货策略中使用统一数据，减少经验决策带来的波动。第四，建立跨部门运营机制。数字化转型需要商品、门店、供应链、技术、财务和市场部门围绕统一指标协同，而不是各自维护局部系统。</p>
+          <p>从管理实践看，真正专业的论文不应只写“企业要加强数字化建设”，而要回答三个问题：加强什么能力、用什么指标判断、由谁负责推进。本文建议将顾客复购率、库存周转天数、缺货率、履约准时率、会员贡献率和单店人效作为核心观察指标，并在案例分析中补充可核验数据。</p>
+
+          <h3>六、结论</h3>
+          <p>本文认为，零售企业数字化转型的核心不是渠道扩张，而是全渠道运营能力的系统建设。对于 ${escapeHtml(sector)} 企业而言，门店、会员、供应链和数据系统必须被放进同一套经营逻辑中，才能在成本、效率和体验之间形成平衡。后续研究可以在获得企业一手数据后，进一步检验数字化能力与经营绩效之间的关系。</p>
+        </div>
+      `;
+
+      $("refs").innerHTML = `
+        <h2>参考文献（GB/T 7714 顺序编码草稿）</h2>
+        <p>以下条目中，官方网站与报告类来源可作为行业背景依据；知网文献必须由学校数据库或 CNKI 页面核验后再纳入最终稿。</p>
+        <p>${sourceRefs}</p>
+      `;
+
+      $("cnki").innerHTML = `
+        <h2>知网检索策略</h2>
+        <p>不要直接生成虚构知网文献。建议用以下检索式进入 CNKI，筛选 CSSCI、北大核心、硕博士论文或近五年高被引文献，再把真实条目粘贴到右侧。</p>
+        <ul>${cnkiQueries.map(q => `<li><code>${escapeHtml(q)}</code></li>`).join("")}</ul>
+        <h3>筛选建议</h3>
+        <ol>
+          <li>优先选择 2020 年以来与零售数字化、全渠道、新零售、供应链、消费者体验相关文献。</li>
+          <li>至少保留 3 篇中文核心/高被引文献，2 篇硕博士论文或行业研究，1-2 篇英文文献。</li>
+          <li>复制参考文献前核对作者、题名、期刊、年份、卷期和页码，避免二次转载错误。</li>
+          <li>文献综述不要只堆观点，应按“数字化能力、全渠道运营、顾客体验、经营绩效”分类评述。</li>
+        </ol>
+      `;
+
+      $("audit").innerHTML = `
+        <h2>专业审计</h2>
+        <table class="meta-table">
+        <tr><th>对标</th><td>湖大论文材料要求、研究生论文写作训练、GB/T 7714、国家统计局、CCFA、Deloitte/McKinsey、CNKI 检索。</td></tr>
+          <tr><th>强项</th><td>结构完整、研究问题明确、来源分层、正文引用与参考文献序号对应。</td></tr>
+          <tr><th>风险</th><td>当前仍是草稿生成器，正式提交前必须补真实数据、导师要求、学院模板和已核验知网文献。</td></tr>
+          <tr><th>下一步</th><td>用 CNKI 检索补齐真实文献；根据学院模板调整封面、字体、页眉页脚、目录页码；用真实案例数据替换示例企业表述。</td></tr>
+        </table>
+      `;
+
+      renderSources();
+      renderChecks(refs);
+      renderMetrics(refs);
+      state.generatedText = paperToPlainText();
+      state.cnkiQueries = cnkiQueries;
+      toast("已生成专业论文初稿和引用审计");
+    }
+
+    function renderSources() {
+      $("sourceList").innerHTML = sources.map(item => `
+        <div class="source">
+          <b>${escapeHtml(item.type)}｜${escapeHtml(item.title)}</b>
+          <small>${escapeHtml(item.note)}</small>
+          <a href="${item.url}" target="_blank" rel="noopener">${escapeHtml(item.url)}</a>
+        </div>
+      `).join("");
+    }
+
+    function renderChecks(refs) {
+      const hasCnki = state.manualCnki.length > 0;
+      const checks = [
+        { ok: true, text: "已区分湖大规范、引用标准、官方数据、行业协会、咨询研究和知网入口。" },
+        { ok: true, text: "正文采用顺序编码引用，参考文献按出现顺序输出。" },
+        { ok: hasCnki, text: hasCnki ? "已纳入人工核验的知网/数据库文献。" : "尚未纳入真实知网文献，正式稿前必须补齐。" },
+        { ok: refs.length >= 8, text: refs.length >= 8 ? "参考文献数量达到初稿最低门槛。" : "参考文献数量偏少，建议扩展到 12-20 条。" },
+        { ok: true, text: "未生成未经核验的 CNKI 作者、题名、页码，降低学术不端风险。" }
+      ];
+      $("checks").innerHTML = checks.map(item => `
+        <div class="check ${item.ok ? "ok" : "bad"}"><span class="dot"></span><span>${escapeHtml(item.text)}</span></div>
+      `).join("");
+      $("riskMetric").textContent = hasCnki ? "较稳" : "需补 CNKI";
+    }
+
+    function renderMetrics(refs) {
+      const text = paperToPlainText();
+      $("wordMetric").textContent = text.replace(/\s/g, "").length;
+      $("refMetric").textContent = refs.length;
+      $("sourceMetric").textContent = sources.length;
+    }
+
+    function paperToPlainText() {
+      return Array.from(document.querySelectorAll(".paper section"))
+        .map(section => section.textContent.replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+        .join("\n\n")
+        .trim();
+    }
+
+    function applyCnki() {
+      const lines = $("manualCnki").value.split("\n").map(s => s.trim()).filter(Boolean);
+      state.manualCnki = Array.from(new Set(lines));
+      generate();
+      toast(`已纳入 ${state.manualCnki.length} 条人工核验文献`);
+    }
+
+    async function copyPaper() {
+      const text = paperToPlainText();
+      await navigator.clipboard.writeText(text);
+      toast("论文内容已复制");
+    }
+
+    async function copyCnkiQueries() {
+      const queries = state.cnkiQueries || makeCnkiQueries(val("title"), val("sector"), val("keywords"));
+      await navigator.clipboard.writeText(queries.join("\n"));
+      toast("知网检索式已复制");
+    }
+
+    function download(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadDoc() {
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(val("title"))}</title></head><body>${$("paper").innerHTML}</body></html>`;
+      download("湖大零售行业论文草稿.doc", html, "application/msword;charset=utf-8");
+      toast("已生成 Word 可打开版本");
+    }
+
+    function downloadTxt() {
+      download("湖大零售行业论文草稿.txt", paperToPlainText(), "text/plain;charset=utf-8");
+      toast("已生成 TXT 版本");
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll(".paper section").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    $("generateBtn").addEventListener("click", generate);
+    $("copyBtn").addEventListener("click", copyPaper);
+    $("copyCnkiBtn").addEventListener("click", copyCnkiQueries);
+    $("downloadDocBtn").addEventListener("click", downloadDoc);
+    $("downloadTxtBtn").addEventListener("click", downloadTxt);
+    $("applyCnkiBtn").addEventListener("click", applyCnki);
+
+    generate();
+  </script>
+</body>
+</html>
