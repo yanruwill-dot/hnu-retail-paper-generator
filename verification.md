@@ -26,6 +26,14 @@
 - 移动端检查：390px 宽度无横向溢出，按钮数量 13，控制台无错误。
 - 截图：`preview.png`、`mobile-preview.png` 已生成。
 
+## GitHub Pages 发布记录
+
+- GitHub 仓库：`https://github.com/yanruwill-dot/hnu-retail-paper-generator`
+- 长期访问网址：`https://yanruwill-dot.github.io/hnu-retail-paper-generator/`
+- Pages 状态：GitHub API 返回 `status: built`，source 为 `main` 分支根目录。
+- 公开页校验：`curl -L https://yanruwill-dot.github.io/hnu-retail-paper-generator/` 返回 `200`，页面内容包含 `湖大论文生成工作台`。
+- 边界：当前沙盒环境启动 Playwright Chromium 被 macOS MachPort 权限拦截，未做公开页浏览器截图；已用 Pages 构建状态和 HTTP 内容校验确认上线。
+
 ## 重要边界
 
 - 工具没有虚构 CNKI 论文条目。
